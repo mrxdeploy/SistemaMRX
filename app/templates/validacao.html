@@ -136,8 +136,8 @@
                                 <p><strong>Empresa:</strong> ${sol.empresa?.nome || 'N/A'}</p>
                                 <p><strong>Data:</strong> ${new Date(sol.data_envio).toLocaleDateString('pt-BR')}</p>
                                 <p><strong>Placas Pendentes:</strong> ${sol.total_placas_pendentes}</p>
-                                <p><strong>Peso Total:</strong> ${sol.peso_total?.toFixed(2)} kg</p>
-                                <p><strong>Valor Total:</strong> R$ ${sol.valor_total?.toFixed(2)}</p>
+                                <p><strong>Peso Total:</strong> ${(sol.peso_total||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})} kg</p>
+                                <p><strong>Valor Total:</strong> R$ ${(sol.valor_total||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</p>
                                 
                                 ${sol.placas && sol.placas.length > 0 ? `
                                     <div style="margin-top: var(--spacing-md);">
@@ -158,7 +158,7 @@
                                                             <td>${placa.tag || 'N/A'}</td>
                                                             <td>${placa.tipo_placa}</td>
                                                             <td>${placa.peso_kg}</td>
-                                                            <td>R$ ${placa.valor.toFixed(2)}</td>
+                                                            <td>R$ ${(placa.valor||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
                                                         </tr>
                                                     `).join('')}
                                                 </tbody>
@@ -182,7 +182,7 @@
 
                 document.getElementById('totalPendentes').textContent = solicitacoes.length;
                 document.getElementById('totalPlacas').textContent = totalPlacas;
-                document.getElementById('pesoTotal').textContent = `${pesoTotal.toFixed(2)} kg`;
+                document.getElementById('pesoTotal').textContent = `${(pesoTotal||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})} kg`;
 
             } catch (error) {
                 console.error('Erro ao carregar solicitações:', error);

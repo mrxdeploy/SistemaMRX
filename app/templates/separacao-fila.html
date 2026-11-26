@@ -226,7 +226,7 @@
                             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
                                 <div>
                                     <p style="color: var(--gray-600); margin: 0; font-size: 0.875rem;">Peso</p>
-                                    <p style="margin: 0.25rem 0 0 0; font-size: 1.25rem; font-weight: bold;">${lote.peso_total_kg?.toFixed(2) || 0} kg</p>
+                                    <p style="margin: 0.25rem 0 0 0; font-size: 1.25rem; font-weight: bold;">${(lote.peso_total_kg||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) || 0} kg</p>
                                 </div>
                                 <div>
                                     <p style="color: var(--gray-600); margin: 0; font-size: 0.875rem;">Qualidade</p>
@@ -261,11 +261,11 @@
                                     </div>
                                     <div>
                                         <p style="margin: 0; color: var(--gray-600); font-size: 0.875rem;">Sublotes</p>
-                                        <p style="margin: 0.25rem 0 0 0; font-weight: bold;">${sep.peso_total_sublotes?.toFixed(2) || 0} kg</p>
+                                        <p style="margin: 0.25rem 0 0 0; font-weight: bold;">${(sep.peso_total_sublotes||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) || 0} kg</p>
                                     </div>
                                     <div>
                                         <p style="margin: 0; color: var(--gray-600); font-size: 0.875rem;">Resíduos</p>
-                                        <p style="margin: 0.25rem 0 0 0; font-weight: bold;">${sep.peso_total_residuos?.toFixed(2) || 0} kg</p>
+                                        <p style="margin: 0.25rem 0 0 0; font-weight: bold;">${(sep.peso_total_residuos||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) || 0} kg</p>
                                     </div>
                                 </div>
                             ` : ''}

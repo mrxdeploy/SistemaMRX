@@ -764,9 +764,9 @@
         function _renderFaixaBadge(fp, compact = false) {
             if (!fp || fp.faixa === 'SEM_TABELA') return '';
             const tooltipParts = [];
-            if (fp.p1 != null) tooltipParts.push(`P1: R$ ${fp.p1.toFixed(2)}`);
-            if (fp.p2 != null) tooltipParts.push(`P2: R$ ${fp.p2.toFixed(2)}`);
-            if (fp.p3 != null) tooltipParts.push(`P3: R$ ${fp.p3.toFixed(2)}`);
+            if (fp.p1 != null) tooltipParts.push(`P1: R$ ${(fp.p1||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}`);
+            if (fp.p2 != null) tooltipParts.push(`P2: R$ ${(fp.p2||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}`);
+            if (fp.p3 != null) tooltipParts.push(`P3: R$ ${(fp.p3||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}`);
             const tooltip = tooltipParts.join(' · ');
             const size = compact ? '11px' : '12px';
             const pad = compact ? '2px 5px' : '3px 7px';
@@ -1139,13 +1139,13 @@
                                 </div>
                                 <div class="info-row">
                                     <i class="fas fa-weight"></i>
-                                    <span class="info-value">${s.total_peso_kg ? s.total_peso_kg.toFixed(2) : '0.00'} kg</span>
+                                    <span class="info-value">${s.total_peso_kg ? (s.total_peso_kg||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '0,00'} kg</span>
                                 </div>
                             </div>
 
                             <div class="status-section">
                                 <span class="status-badge ${statusClass}">${statusLabel}</span>
-                                <span class="valor-destaque">R$ ${s.total_valor ? s.total_valor.toFixed(2) : '0.00'}</span>
+                                <span class="valor-destaque">R$ ${s.total_valor ? (s.total_valor||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '0,00'}</span>
                             </div>
 
                             ${temOCEmAnalise ? `
@@ -1452,8 +1452,8 @@
                                     required>
                                 <small style="color: #666; display: block; margin-top: 0.25rem;">
                                     ${refPrecos ? `
-                                        Tabela: R$ ${refPrecos.preco_por_kg.toFixed(2)}/kg
-                                        ${pt && pt.p1 != null ? ` · P1: R$${pt.p1.toFixed(2)} · P2: R$${pt.p2 != null ? pt.p2.toFixed(2) : '—'} · P3: R$${pt.p3 != null ? pt.p3.toFixed(2) : '—'}` : ''}
+                                        Tabela: R$ ${(refPrecos.preco_por_kg||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}/kg
+                                        ${pt && pt.p1 != null ? ` · P1: R$${(pt.p1||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})} · P2: R$${pt.p2 != null ? (pt.p2||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—'} · P3: R$${pt.p3 != null ? (pt.p3||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—'}` : ''}
                                     ` : 'Selecione um material para ver o preço da tabela'}
                                 </small>
                             </div>`;
@@ -1469,7 +1469,7 @@
                     </div>
 
                     <div style="background: #e8f5e9; padding: 0.75rem; border-radius: 6px; text-align: center;">
-                        <strong style="color: #2e7d32;">Valor: R$ ${item.valor_calculado.toFixed(2)}</strong>
+                        <strong style="color: #2e7d32;">Valor: R$ ${(item.valor_calculado||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</strong>
                     </div>
                 </div>
             `).join('');
@@ -1553,7 +1553,7 @@
                     return `
                         <div class="searchable-select-option" onclick="selecionarMaterial(${itemId}, ${m.id}, '${m.codigo} - ${m.nome}', ${preco})">
                             <strong>${m.codigo}</strong> - ${m.nome} 
-                            <span style="color: var(--primary-color); float: right;">R$ ${preco.toFixed(2)}/kg</span>
+                            <span style="color: var(--primary-color); float: right;">R$ ${(preco||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}/kg</span>
                         </div>
                     `;
                 }).join('');
@@ -1620,8 +1620,8 @@
             const valorTotal = itensSolicitacao.reduce((sum, item) => sum + (item.valor_calculado || 0), 0);
 
             document.getElementById('totalItens').textContent = totalItens;
-            document.getElementById('pesoTotal').textContent = pesoTotal.toFixed(2) + ' kg';
-            document.getElementById('valorTotal').textContent = 'R$ ' + valorTotal.toFixed(2);
+            document.getElementById('pesoTotal').textContent = (pesoTotal||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' kg';
+            document.getElementById('valorTotal').textContent = 'R$ ' + (valorTotal||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
         }
 
         function formatarCEPSolicitacao(input) {
@@ -2022,9 +2022,9 @@
                             item.material_codigo || "-",
                             item.classificacao ? item.classificacao.toUpperCase() : "-",
                             `${item.peso_kg} kg`,
-                            `R$ ${preco.toFixed(2)}`,
+                            `R$ ${(preco||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}`,
                             faixaLabel,
-                            `R$ ${item.valor_calculado.toFixed(2)}`,
+                            `R$ ${(item.valor_calculado||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}`,
                             item.lote_numero || "-"
                         ];
                     });
@@ -2034,8 +2034,8 @@
                         item.material_nome || item.tipo_lote_nome || 'N/A',
                         item.material_codigo || "-",
                         `${item.peso_kg} kg`,
-                        `R$ ${item.preco_por_kg_snapshot ? item.preco_por_kg_snapshot.toFixed(2) : '0.00'}`,
-                        `R$ ${item.valor_calculado.toFixed(2)}`
+                        `R$ ${item.preco_por_kg_snapshot ? (item.preco_por_kg_snapshot||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '0,00'}`,
+                        `R$ ${(item.valor_calculado||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}`
                     ]);
                 }
 
@@ -2074,14 +2074,14 @@
                 doc.setTextColor(107, 114, 128);
                 doc.text("Peso Total:", 125, currentY + 18);
                 doc.setTextColor(31, 41, 55);
-                doc.text(`${solicitacaoAtual.total_peso_kg.toFixed(2)} kg`, 190, currentY + 18, { align: 'right' });
+                doc.text(`${(solicitacaoAtual.total_peso_kg||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})} kg`, 190, currentY + 18, { align: 'right' });
 
                 doc.setFontSize(11);
                 doc.setFont("helvetica", "bold");
                 doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
                 doc.text("VALOR TOTAL:", 125, currentY + 28);
                 doc.setFontSize(12);
-                doc.text(`R$ ${solicitacaoAtual.total_valor.toFixed(2)}`, 190, currentY + 28, { align: 'right' });
+                doc.text(`R$ ${(solicitacaoAtual.total_valor||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}`, 190, currentY + 28, { align: 'right' });
 
                 // Rodapé
                 const pageCount = doc.internal.getNumberOfPages();
@@ -2260,7 +2260,7 @@
                                             const fp = item.faixa_preco;
                                             const badge = isAdminOrGestor ? _renderFaixaBadge(fp) : '';
                                             return `<div style="font-weight: bold; color: #f59e0b; font-size: 1.1rem; display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
-                                                R$ ${item.preco_oferecido.toFixed(2)}
+                                                R$ ${(item.preco_oferecido||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
                                                 <i class="fas fa-exclamation-circle" title="Preço Customizado" style="font-size: 0.8rem;"></i>
                                                 ${badge}
                                             </div>`;
@@ -2268,7 +2268,7 @@
                                             const fp = item.faixa_preco;
                                             const badge = isAdminOrGestor ? _renderFaixaBadge(fp) : '';
                                             return `<div style="font-weight: bold; color: var(--gray-800); font-size: 1.1rem; display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
-                                                R$ ${item.preco_por_kg_snapshot ? item.preco_por_kg_snapshot.toFixed(2) : '0.00'}
+                                                R$ ${item.preco_por_kg_snapshot ? (item.preco_por_kg_snapshot||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '0,00'}
                                                 ${badge}
                                             </div>`;
                                         })()}
@@ -2276,7 +2276,7 @@
                                     
                                     <div>
                                         <div style="font-size: 0.75rem; color: var(--gray-500); text-transform: uppercase;">Total Item</div>
-                                        <div style="font-weight: bold; color: var(--success-color); font-size: 1.1rem;">R$ ${item.valor_calculado.toFixed(2)}</div>
+                                        <div style="font-weight: bold; color: var(--success-color); font-size: 1.1rem;">R$ ${(item.valor_calculado||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
                                     </div>
                                 </div>
                                 
@@ -2296,11 +2296,11 @@
                         <div style="margin-top: 1.5rem; background: var(--gray-900); color: white; padding: 1.5rem; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
                             <div>
                                 <div style="font-size: 0.9rem; opacity: 0.8;">Peso Total</div>
-                                <div style="font-size: 1.5rem; font-weight: bold;">${solicitacaoAtual.total_peso_kg.toFixed(2)} kg</div>
+                                <div style="font-size: 1.5rem; font-weight: bold;">${(solicitacaoAtual.total_peso_kg||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})} kg</div>
                             </div>
                              <div style="text-align: right;">
                                 <div style="font-size: 0.9rem; opacity: 0.8;">Valor Total do Pedido</div>
-                                <div style="font-size: 1.8rem; font-weight: bold; color: #34d399;">R$ ${solicitacaoAtual.total_valor.toFixed(2)}</div>
+                                <div style="font-size: 1.8rem; font-weight: bold; color: #34d399;">R$ ${(solicitacaoAtual.total_valor||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
                             </div>
                         </div>
                     `;
@@ -2538,7 +2538,7 @@
 
                             <div class="status-section">
                                 <span class="status-badge ${statusClass}">${statusLabel}</span>
-                                <span class="valor-destaque">R$ ${oc.valor_total.toFixed(2)}</span>
+                                <span class="valor-destaque">R$ ${(oc.valor_total||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</span>
                             </div>
 
                             <div class="card-actions">
@@ -2648,7 +2648,7 @@
                         <p><strong>Nº OC:</strong> #${ocAtual.id}</p>
                         <p><strong>Nº SC:</strong> #${ocAtual.solicitacao_id}</p>
                         <p><strong>Fornecedor:</strong> ${ocAtual.fornecedor_nome}</p>
-                        <p><strong>Valor Total:</strong> R$ ${ocAtual.valor_total.toFixed(2)}</p>
+                        <p><strong>Valor Total:</strong> R$ ${(ocAtual.valor_total||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</p>
                         <p><strong>Status Atual:</strong> ${ocAtual.status.toUpperCase()}</p>
                     </div>
                 `;
@@ -2844,12 +2844,12 @@
                                     
                                     <div>
                                         <div style="font-size: 0.75rem; color: var(--gray-500); text-transform: uppercase;">Preço Unit.</div>
-                                        <div style="font-weight: bold; color: var(--gray-800); font-size: 1.1rem;">R$ ${preco.toFixed(2)}</div>
+                                        <div style="font-weight: bold; color: var(--gray-800); font-size: 1.1rem;">R$ ${(preco||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
                                     </div>
                                     
                                     <div>
                                         <div style="font-size: 0.75rem; color: var(--gray-500); text-transform: uppercase;">Total Item</div>
-                                        <div style="font-weight: bold; color: var(--success-color); font-size: 1.1rem;">R$ ${total.toFixed(2)}</div>
+                                        <div style="font-weight: bold; color: var(--success-color); font-size: 1.1rem;">R$ ${(total||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
                                     </div>
                                 </div>
                             </div>
@@ -2862,7 +2862,7 @@
                     <div style="margin-top: 1.5rem; background: var(--gray-900); color: white; padding: 1.5rem; border-radius: 12px; display: flex; justify-content: flex-end; align-items: center; gap: 1rem;">
                          <div style="text-align: right;">
                             <div style="font-size: 0.9rem; opacity: 0.8;">Valor Total da OC</div>
-                            <div style="font-size: 1.8rem; font-weight: bold; color: #34d399;">R$ ${(ocAtual.valor_total || ocAtual.total_valor || 0).toFixed(2)}</div>
+                            <div style="font-size: 1.8rem; font-weight: bold; color: #34d399;">R$ ${(ocAtual.valor_total || ocAtual.total_valor || 0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
                         </div>
                     </div>
                 `;
@@ -2950,8 +2950,8 @@
                     item.material_codigo || "-",
                     item.classificacao ? item.classificacao.toUpperCase() : "-",
                     `${(item.peso_kg || 0).toFixed(2)} kg`,
-                    `R$ ${(item.preco_unitario || item.preco_por_kg_snapshot || 0).toFixed(2)}`,
-                    `R$ ${(item.valor_total || item.valor_calculado || 0).toFixed(2)}`,
+                    `R$ ${(item.preco_unitario || item.preco_por_kg_snapshot || 0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}`,
+                    `R$ ${(item.valor_total || item.valor_calculado || 0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}`,
                     item.lote_numero || "-"
                 ]);
 
@@ -2975,7 +2975,7 @@
                 doc.setFont("helvetica", "bold");
                 doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
                 doc.text("VALOR TOTAL:", 125, currentY + 10);
-                doc.text(`R$ ${(ocAtual.valor_total || ocAtual.total_valor || 0).toFixed(2)}`, 190, currentY + 10, { align: 'right' });
+                doc.text(`R$ ${(ocAtual.valor_total || ocAtual.total_valor || 0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}`, 190, currentY + 10, { align: 'right' });
 
                 doc.save(`OC_MRX_${ocAtual.id}.pdf`);
             } catch (err) {

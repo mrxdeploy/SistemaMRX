@@ -229,7 +229,7 @@
                         <td><strong>${lote.numero_lote || '-'}</strong></td>
                         <td>${lote.fornecedor_nome || '-'}</td>
                         <td title="${lote.itens_info && lote.itens_info.length > 0 ? lote.itens_info.map(i => `${i.material_nome || i.tipo_lote_nome}: ${i.peso_kg}kg`).join(', ') : materiaisTexto}">${materiaisTexto}</td>
-                        <td><strong>${lote.peso_total_kg?.toFixed(2) || '0'} kg</strong></td>
+                        <td><strong>${(lote.peso_total_kg||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) || '0'} kg</strong></td>
                         <td>
                             <span class="status ${qualidadeClass}">
                                 ${lote.qualidade_recebida || '-'}
@@ -265,7 +265,7 @@
                 document.getElementById('statAguardandoSeparacao').textContent = stats.aguardando_separacao || 0;
                 document.getElementById('statEmSeparacao').textContent = stats.em_separacao || 0;
                 document.getElementById('statProcessados').textContent = stats.processados || 0;
-                document.getElementById('statPesoTotal').textContent = `${(stats.peso_total_estoque || 0).toFixed(2)} kg`;
+                document.getElementById('statPesoTotal').textContent = `${(stats.peso_total_estoque || 0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})} kg`;
             } catch (error) {
                 console.error('Erro ao carregar estatísticas:', error);
             }
@@ -311,7 +311,7 @@
                                                 <tr>
                                                     <td><strong>${sub.numero_lote}</strong></td>
                                                     <td>${sub.tipo_lote_nome || '-'}</td>
-                                                    <td>${sub.peso_total_kg?.toFixed(2) || 0}</td>
+                                                    <td>${(sub.peso_total_kg||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) || 0}</td>
                                                     <td>${sub.qualidade_recebida || '-'}</td>
                                                     <td><span class="status ${getStatusClass(sub.status)}">${formatarStatus(sub.status)}</span></td>
                                                 </tr>
@@ -345,8 +345,8 @@
                                     <p><strong>Operador:</strong> ${separacao.operador_nome || '-'}</p>
                                     <p><strong>Data Início:</strong> ${formatarData(separacao.data_inicio)}</p>
                                     <p><strong>Data Finalização:</strong> ${formatarData(separacao.data_finalizacao)}</p>
-                                    <p><strong>Peso Total Sublotes:</strong> ${separacao.peso_total_sublotes?.toFixed(2) || 0} kg</p>
-                                    <p><strong>Peso Total Resíduos:</strong> ${separacao.peso_total_residuos?.toFixed(2) || 0} kg</p>
+                                    <p><strong>Peso Total Sublotes:</strong> ${(separacao.peso_total_sublotes||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) || 0} kg</p>
+                                    <p><strong>Peso Total Resíduos:</strong> ${(separacao.peso_total_residuos||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) || 0} kg</p>
                                     <p><strong>Percentual de Aproveitamento:</strong> <span style="font-size: 1.5rem; color: ${separacao.percentual_aproveitamento >= 80 ? 'var(--success-color)' : separacao.percentual_aproveitamento >= 60 ? 'var(--warning-color)' : 'var(--danger-color)'}; font-weight: bold;">${separacao.percentual_aproveitamento?.toFixed(2) || 0}%</span></p>
                                     ${separacao.observacoes ? `<p><strong>Observações:</strong> ${separacao.observacoes}</p>` : ''}
                                 </div>

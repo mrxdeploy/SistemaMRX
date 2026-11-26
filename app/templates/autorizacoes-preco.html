@@ -418,18 +418,18 @@
                         </div>
                         <div class="info-item">
                             <span class="info-label"><i class="fas fa-weight"></i> Peso</span>
-                            <span class="info-value">${parseFloat(auth.peso_kg || 0).toFixed(2)} kg</span>
+                            <span class="info-value">${(parseFloat(auth.peso_kg || 0)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})} kg</span>
                         </div>
                     </div>
 
                     <div class="preco-comparacao">
                         <div class="preco-box">
                             <div class="preco-label"><i class="fas fa-table"></i> Preço Tabela</div>
-                            <div class="preco-valor" style="color: #10b981;">R$ ${parseFloat(auth.preco_tabela || 0).toFixed(2)}</div>
+                            <div class="preco-valor" style="color: #10b981;">R$ ${(parseFloat(auth.preco_tabela || 0)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
                         </div>
                         <div class="preco-box">
                             <div class="preco-label"><i class="fas fa-handshake"></i> Preço Negociado</div>
-                            <div class="preco-valor" style="color: #dc2626;">R$ ${parseFloat(auth.preco_negociado || 0).toFixed(2)}</div>
+                            <div class="preco-valor" style="color: #dc2626;">R$ ${(parseFloat(auth.preco_negociado || 0)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
                         </div>
                         <div class="preco-box">
                             <div class="preco-label"><i class="fas fa-chart-line"></i> Diferença</div>

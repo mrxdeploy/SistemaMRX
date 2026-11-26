@@ -194,7 +194,7 @@
                         <p><strong>Fornecedor:</strong> ${placa.empresa_nome}</p>
                         <p><strong>Tipo:</strong> ${placa.tipo_placa}</p>
                         <p><strong>Peso:</strong> ${placa.peso_kg} kg</p>
-                        <p><strong>Valor:</strong> R$ ${placa.valor.toFixed(2)}</p>
+                        <p><strong>Valor:</strong> R$ ${(placa.valor||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</p>
                         <p><strong>Data da Compra:</strong> ${new Date(placa.data_compra).toLocaleDateString('pt-BR')}</p>
                         ${placa.data_aprovacao ? `<p><strong>Aprovada em:</strong> ${new Date(placa.data_aprovacao).toLocaleDateString('pt-BR')}</p>` : ''}
                     </div>
@@ -215,11 +215,11 @@
                         <div class="stat-label">Total de Placas</div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-value">${pesoTotal.toFixed(2)} kg</div>
+                        <div class="stat-value">${(pesoTotal||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})} kg</div>
                         <div class="stat-label">Peso Total</div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-value">R$ ${valorTotal.toFixed(2)}</div>
+                        <div class="stat-value">R$ ${(valorTotal||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
                         <div class="stat-label">Valor Total</div>
                     </div>
                 </div>

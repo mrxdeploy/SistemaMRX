@@ -234,7 +234,7 @@
                     <td>${placa.fornecedor?.nome || 'N/A'}</td>
                     <td>${placa.tipo_placa}</td>
                     <td>${placa.peso_kg.toFixed(2)}</td>
-                    <td>R$ ${placa.valor.toFixed(2)}</td>
+                    <td>R$ ${(placa.valor||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
                     <td><span class="badge ${getStatusBadgeClass(placa.status)}">${placa.status}</span></td>
                     <td>${new Date(placa.data_registro).toLocaleDateString('pt-BR')}</td>
                 </tr>
@@ -256,8 +256,8 @@
             const valorTotal = resultados.reduce((acc, p) => acc + p.valor, 0);
 
             document.getElementById('statTotalPlacas').textContent = totalPlacas;
-            document.getElementById('statPesoTotal').textContent = `${pesoTotal.toFixed(2)} kg`;
-            document.getElementById('statValorTotal').textContent = `R$ ${valorTotal.toFixed(2)}`;
+            document.getElementById('statPesoTotal').textContent = `${(pesoTotal||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})} kg`;
+            document.getElementById('statValorTotal').textContent = `R$ ${(valorTotal||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
         }
 
         async function exportarResultados() {

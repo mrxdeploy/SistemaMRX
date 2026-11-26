@@ -264,9 +264,9 @@
 
             tbody.innerHTML = tiposComPrecos.map(tipo => {
                 const precos = tipo.precos || {};
-                const leve = precos.leve_preco ? `R$ ${precos.leve_preco.toFixed(2)}` : '-';
-                const medio = precos.medio_preco ? `R$ ${precos.medio_preco.toFixed(2)}` : '-';
-                const pesado = precos.pesado_preco ? `R$ ${precos.pesado_preco.toFixed(2)}` : '-';
+                const leve = precos.leve_preco ? `R$ ${precos.leve_preco.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}` : '-';
+                const medio = precos.medio_preco ? `R$ ${precos.medio_preco.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}` : '-';
+                const pesado = precos.pesado_preco ? `R$ ${precos.pesado_preco.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}` : '-';
                 
                 return `
                 <tr>

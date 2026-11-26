@@ -984,7 +984,7 @@
 
             const pesoTotal = leiturasPecas.reduce((sum, item) => sum + item.peso_kg, 0);
             document.getElementById('qtdLeituras').textContent = leiturasPecas.length;
-            document.getElementById('pesoTotalParcial').textContent = pesoTotal.toFixed(2);
+            document.getElementById('pesoTotalParcial').textContent = (pesoTotal||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
         }
 
         function removerLeitura(index) {
@@ -1024,11 +1024,11 @@
                             </div>
                             <div class="form-group" style="margin: 0;">
                                 <label style="font-size: 0.875rem;">Preço Tabela (R$/kg)</label>
-                                <input type="number" value="${precoTabela.toFixed(2)}" readonly style="background: #f3f4f6;">
+                                <input type="number" value="${(precoTabela||0).toFixed(2)}" readonly style="background: #f3f4f6;">
                             </div>
                             <div class="form-group" style="margin: 0;">
                                 <label style="font-size: 0.875rem;">Preço Negociado (R$/kg)</label>
-                                <input type="number" id="preco_${index}" value="${precoTabela.toFixed(2)}" step="0.01" min="0" onchange="calcularTotal()">
+                                <input type="number" id="preco_${index}" value="${(precoTabela||0).toFixed(2)}" step="0.01" min="0" onchange="calcularTotal()">
                             </div>
                         </div>
                     </div>
@@ -1058,8 +1058,8 @@
             });
 
             document.getElementById('totalItensValoracao').textContent = totalItens;
-            document.getElementById('pesoTotalValoracao').textContent = pesoTotal.toFixed(2);
-            document.getElementById('valorTotalCompra').textContent = `R$ ${valorTotal.toFixed(2)}`;
+            document.getElementById('pesoTotalValoracao').textContent = (pesoTotal||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+            document.getElementById('valorTotalCompra').textContent = `R$ ${(valorTotal||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
             
             document.getElementById('alertaAutorizacao').style.display = qtdAcima > 0 ? 'block' : 'none';
             document.getElementById('qtdAcimaTabela').textContent = qtdAcima;
@@ -1093,8 +1093,8 @@
                         <p style="margin: 0; font-weight: 600;">${item.descricao}</p>
                         <div style="display: flex; gap: 1rem; margin-top: 0.5rem; font-size: 0.875rem; color: #6b7280;">
                             <span><strong>Peso:</strong> ${item.peso_kg.toFixed(2)} kg</span>
-                            <span><strong>Preço:</strong> R$ ${(item.preco_negociado || 0).toFixed(2)}/kg</span>
-                            <span><strong>Total:</strong> R$ ${(item.valor_total || 0).toFixed(2)}</span>
+                            <span><strong>Preço:</strong> R$ ${(item.preco_negociado || 0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}/kg</span>
+                            <span><strong>Total:</strong> R$ ${(item.valor_total || 0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</span>
                         </div>
                     </div>
                 `;
@@ -1103,8 +1103,8 @@
             document.getElementById('resumoMateriais').innerHTML = htmlMateriais;
 
             document.getElementById('resumoTotalItens').textContent = leiturasPecas.length;
-            document.getElementById('resumoPesoTotal').textContent = totalPeso.toFixed(2);
-            document.getElementById('resumoValorTotal').textContent = `R$ ${totalValor.toFixed(2)}`;
+            document.getElementById('resumoPesoTotal').textContent = (totalPeso||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+            document.getElementById('resumoValorTotal').textContent = `R$ ${(totalValor||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
             document.getElementById('resumoTipo').textContent = tipoOp.split('(')[0].trim();
         }
 

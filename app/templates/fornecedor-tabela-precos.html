@@ -773,7 +773,7 @@
                         <br><small style="color: #6b7280;">${p.material_codigo}</small>
                     </td>
                     <td class="classificacao-col"><span class="badge">${p.material_classificacao}</span></td>
-                    <td><strong>R$ ${parseFloat(p.preco_fornecedor).toFixed(2)}</strong></td>
+                    <td><strong>R$ ${(parseFloat(p.preco_fornecedor)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</strong></td>
                     <td><span class="status-badge status-${p.status === 'pendente_aprovacao' || p.status === 'pendente_reenvio' ? 'pendente' : p.status}">${formatarStatus(p.status)}</span></td>
                     <td>v${p.versao}</td>
                     <td>
@@ -906,7 +906,7 @@
                 // --- Tabela ---
                 const tableBody = itensExportacao.map(item => [
                     item.material_nome || 'N/A',
-                    `R$ ${parseFloat(item.preco_fornecedor).toFixed(2).replace('.', ',')}`
+                    `R$ ${(parseFloat(item.preco_fornecedor)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}`
                 ]);
 
                 doc.autoTable({

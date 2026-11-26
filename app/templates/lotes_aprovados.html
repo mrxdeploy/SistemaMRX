@@ -227,7 +227,7 @@
                             </div>
                             <div class="info-box">
                                 <label>Valor Total</label>
-                                <strong>R$ ${lote.total_valor.toFixed(2)}</strong>
+                                <strong>R$ ${(lote.total_valor||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</strong>
                             </div>
                             <div class="info-box">
                                 <label>Classificação</label>

@@ -255,7 +255,7 @@
                 document.getElementById('numeroLote').textContent = lote.numero_lote;
                 document.getElementById('fornecedor').textContent = lote.fornecedor_nome;
                 document.getElementById('tipoLote').textContent = lote.tipo_lote_nome;
-                document.getElementById('pesoTotal').textContent = `${lote.peso_total_kg?.toFixed(2) || 0} kg`;
+                document.getElementById('pesoTotal').textContent = `${(lote.peso_total_kg||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) || 0} kg`;
                 document.getElementById('qualidade').textContent = lote.qualidade_recebida || '-';
 
                 // Tenta sincronizar sublotes automaticamente antes de carregar
@@ -398,7 +398,7 @@
                             </div>
                             <div>
                                 <p style="color: var(--gray-600); margin: 0; font-size: 0.875rem;">Peso</p>
-                                <p style="margin: 0.25rem 0 0 0; font-weight: bold; color: var(--success-color);">${sublote.peso_total_kg?.toFixed(2) || 0} kg</p>
+                                <p style="margin: 0.25rem 0 0 0; font-weight: bold; color: var(--success-color);">${sub(lote.peso_total_kg||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) || 0} kg</p>
                             </div>
                             <div>
                                 <p style="color: var(--gray-600); margin: 0; font-size: 0.875rem;">Qualidade</p>
@@ -773,8 +773,8 @@
             const percentual = pesoLote > 0 ? (pesoProcessado / pesoLote) * 100 : 0;
 
             document.getElementById('pesoProcessado').textContent = `${pesoProcessado.toFixed(2)} kg`;
-            document.getElementById('pesoSublotes').textContent = `${pesoTotalSublotes.toFixed(2)} kg`;
-            document.getElementById('pesoResiduos').textContent = `${pesoTotalResiduos.toFixed(2)} kg`;
+            document.getElementById('pesoSublotes').textContent = `${(pesoTotalSublotes||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})} kg`;
+            document.getElementById('pesoResiduos').textContent = `${(pesoTotalResiduos||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})} kg`;
             document.getElementById('percentualProcessado').textContent = `${percentual.toFixed(1)}%`;
         }
 

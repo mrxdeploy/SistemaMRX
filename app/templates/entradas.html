@@ -169,8 +169,8 @@
                             <td>${lote.numero_lote || 'N/A'}</td>
                             <td>${lote.fornecedor_nome || 'N/A'}</td>
                             <td>${lote.tipo_lote_nome || 'N/A'}</td>
-                            <td>${lote.peso_total_kg ? parseFloat(lote.peso_total_kg).toFixed(2) : '0.00'}</td>
-                            <td>R$ ${lote.valor_total ? parseFloat(lote.valor_total).toFixed(2) : '0.00'}</td>
+                            <td>${lote.peso_total_kg ? (parseFloat(lote.peso_total_kg)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '0,00'}</td>
+                            <td>R$ ${lote.valor_total ? (parseFloat(lote.valor_total)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '0,00'}</td>
                             <td>${formatDate(e.data_entrada)}</td>
                             <td><span class="badge badge-${e.status}">${e.status.toUpperCase()}</span></td>
                             <td>
@@ -206,7 +206,7 @@
 
                 document.getElementById('statPendentes').textContent = pendentes;
                 document.getElementById('statProcessadas').textContent = processadas;
-                document.getElementById('statTotal').textContent = 'R$ ' + total.toFixed(2);
+                document.getElementById('statTotal').textContent = 'R$ ' + (total||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
             } catch (error) {
                 console.error('Erro ao carregar estatísticas:', error);
             }
@@ -255,7 +255,7 @@
                         </div>
                         <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
                             <span><strong>Peso total:</strong></span>
-                            <span>${lote.peso_total_kg ? lote.peso_total_kg.toFixed(2) : '0.00'} kg</span>
+                            <span>${lote.peso_total_kg ? (lote.peso_total_kg||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '0,00'} kg</span>
                         </div>
                         <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
                             <span><strong>Estrelas média:</strong></span>
@@ -263,7 +263,7 @@
                         </div>
                         <div style="display: flex; justify-content: space-between;">
                             <span><strong>Valor total:</strong></span>
-                            <span style="font-size: 1.2rem; color: var(--primary-color);">R$ ${lote.valor_total ? lote.valor_total.toFixed(2) : '0.00'}</span>
+                            <span style="font-size: 1.2rem; color: var(--primary-color);">R$ ${lote.valor_total ? (lote.valor_total||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '0,00'}</span>
                         </div>
                     </div>
                 `;

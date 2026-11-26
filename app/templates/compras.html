@@ -225,7 +225,7 @@
                     <td>${compra.fornecedor?.nome || 'N/A'}</td>
                     <td>${compra.material}</td>
                     <td><span class="badge ${compra.tipo === 'compra' ? 'badge-success' : 'badge-warning'}">${compra.tipo}</span></td>
-                    <td>R$ ${compra.valor.toFixed(2)}</td>
+                    <td>R$ ${(compra.valor||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
                     <td><span class="badge ${getStatusBadgeClass(compra.status)}">${compra.status}</span></td>
                     <td>
                         <button class="btn btn-sm btn-secondary" onclick="editarCompra(${compra.id})">
@@ -256,9 +256,9 @@
             const totalDespesas = compras.filter(c => c.tipo === 'despesa').reduce((acc, c) => acc + c.valor, 0);
             const totalPendentes = compras.filter(c => c.status === 'pendente').reduce((acc, c) => acc + c.valor, 0);
 
-            document.getElementById('totalCompras').textContent = `R$ ${totalCompras.toFixed(2)}`;
-            document.getElementById('totalDespesas').textContent = `R$ ${totalDespesas.toFixed(2)}`;
-            document.getElementById('totalPendentes').textContent = `R$ ${totalPendentes.toFixed(2)}`;
+            document.getElementById('totalCompras').textContent = `R$ ${(totalCompras||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+            document.getElementById('totalDespesas').textContent = `R$ ${(totalDespesas||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+            document.getElementById('totalPendentes').textContent = `R$ ${(totalPendentes||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
         }
 
         function abrirModalNovaCompra() {

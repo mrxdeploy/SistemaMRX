@@ -553,8 +553,8 @@
                                 <h4 style="margin: 0 0 0.5rem 0;">${item.material_codigo} - ${item.material_nome}</h4>
                                 <div style="display: flex; gap: 2rem; font-size: 0.875rem; color: #6b7280;">
                                     <span><strong>Peso:</strong> ${item.peso_kg.toFixed(2)} kg</span>
-                                    <span><strong>Tabela:</strong> R$ ${item.preco_tabela.toFixed(2)}/kg</span>
-                                    <span><strong>Negociado:</strong> R$ ${item.preco_negociado.toFixed(2)}/kg</span>
+                                    <span><strong>Tabela:</strong> R$ ${(item.preco_tabela||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}/kg</span>
+                                    <span><strong>Negociado:</strong> R$ ${(item.preco_negociado||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}/kg</span>
                                     ${item.acima_tabela ? 
                                         `<span style="color: #ef4444; font-weight: 600;">+${diferenca}%</span>` : 
                                         `<span style="color: #10b981; font-weight: 600;"><i class="fas fa-check"></i> OK</span>`
@@ -565,7 +565,7 @@
                                 <div style="text-align: right;">
                                     <div style="font-size: 0.875rem; color: #6b7280;">Total</div>
                                     <div style="font-size: 1.25rem; font-weight: 700; color: #059669;">
-                                        R$ ${item.valor_total.toFixed(2)}
+                                        R$ ${(item.valor_total||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
                                     </div>
                                 </div>
                                 <button class="btn btn-sm btn-danger" onclick="removerItem(${index})">
@@ -647,14 +647,14 @@
             const itensPendentes = itensCompra.filter(i => i.acima_tabela).length;
 
             document.getElementById('resumoTotalItens').textContent = totalItens;
-            document.getElementById('resumoPesoTotal').textContent = pesoTotal.toFixed(2);
-            document.getElementById('resumoValorTotal').textContent = `R$ ${valorTotal.toFixed(2)}`;
+            document.getElementById('resumoPesoTotal').textContent = (pesoTotal||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+            document.getElementById('resumoValorTotal').textContent = `R$ ${(valorTotal||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
             document.getElementById('resumoPendentes').textContent = itensPendentes;
 
             document.getElementById('resumoItens').innerHTML = itensCompra.map(item => `
                 <div style="padding: 0.75rem; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between;">
                     <span>${item.material_codigo} - ${item.material_nome} (${item.peso_kg} kg)</span>
-                    <span style="font-weight: 600;">R$ ${item.valor_total.toFixed(2)}</span>
+                    <span style="font-weight: 600;">R$ ${(item.valor_total||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</span>
                 </div>
             `).join('');
 

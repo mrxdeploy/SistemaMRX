@@ -250,7 +250,7 @@
                             </div>
                             <div class="info-box">
                                 <label>Valor Total</label>
-                                <strong>R$ ${sol.total_valor.toFixed(2)}</strong>
+                                <strong>R$ ${(sol.total_valor||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</strong>
                             </div>
                         </div>
                         

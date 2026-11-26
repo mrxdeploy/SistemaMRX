@@ -811,21 +811,21 @@
                             </div>
                         </td>
                         <td>
-                            <span class="preco-cell">R$ ${precoFornecedor.toFixed(2)}</span>
+                            <span class="preco-cell">R$ ${(precoFornecedor||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</span>
                         </td>
                         <td>
                             <div class="comparacao-cell">
                                 <div style="display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem;">
                                     <span style="color: ${estrelaMaisProxima === 1 ? '#059669; font-weight: 600;' : '#6b7280'}; display: flex; align-items: center; gap: 0.25rem;">
-                                        <i class="fas fa-star" style="color: #fbbf24; font-size: 0.7rem;"></i> R$ ${preco1.toFixed(2)}
+                                        <i class="fas fa-star" style="color: #fbbf24; font-size: 0.7rem;"></i> R$ ${(preco1||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
                                         ${estrelaMaisProxima === 1 ? '<span style="background: #059669; color: white; font-size: 0.6rem; padding: 0.1rem 0.3rem; border-radius: 4px; margin-left: 0.25rem;">Referência</span>' : ''}
                                     </span>
                                     <span style="color: ${estrelaMaisProxima === 2 ? '#059669; font-weight: 600;' : '#6b7280'}; display: flex; align-items: center; gap: 0.25rem;">
-                                        <i class="fas fa-star" style="color: #fbbf24; font-size: 0.7rem;"></i><i class="fas fa-star" style="color: #fbbf24; font-size: 0.7rem;"></i> R$ ${preco2.toFixed(2)}
+                                        <i class="fas fa-star" style="color: #fbbf24; font-size: 0.7rem;"></i><i class="fas fa-star" style="color: #fbbf24; font-size: 0.7rem;"></i> R$ ${(preco2||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
                                         ${estrelaMaisProxima === 2 ? '<span style="background: #059669; color: white; font-size: 0.6rem; padding: 0.1rem 0.3rem; border-radius: 4px; margin-left: 0.25rem;">Referência</span>' : ''}
                                     </span>
                                     <span style="color: ${estrelaMaisProxima === 3 ? '#059669; font-weight: 600;' : '#6b7280'}; display: flex; align-items: center; gap: 0.25rem;">
-                                        <i class="fas fa-star" style="color: #fbbf24; font-size: 0.7rem;"></i><i class="fas fa-star" style="color: #fbbf24; font-size: 0.7rem;"></i><i class="fas fa-star" style="color: #fbbf24; font-size: 0.7rem;"></i> R$ ${preco3.toFixed(2)}
+                                        <i class="fas fa-star" style="color: #fbbf24; font-size: 0.7rem;"></i><i class="fas fa-star" style="color: #fbbf24; font-size: 0.7rem;"></i><i class="fas fa-star" style="color: #fbbf24; font-size: 0.7rem;"></i> R$ ${(preco3||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
                                         ${estrelaMaisProxima === 3 ? '<span style="background: #059669; color: white; font-size: 0.6rem; padding: 0.1rem 0.3rem; border-radius: 4px; margin-left: 0.25rem;">Referência</span>' : ''}
                                     </span>
                                 </div>
@@ -868,8 +868,8 @@
         function abrirModalEditar(id, nome, preco) {
             document.getElementById('editPrecoId').value = id;
             document.getElementById('editMaterialNome').textContent = nome;
-            document.getElementById('editPrecoAtual').value = `R$ ${preco.toFixed(2)}`;
-            document.getElementById('editNovoPreco').value = preco.toFixed(2);
+            document.getElementById('editPrecoAtual').value = `R$ ${(preco||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+            document.getElementById('editNovoPreco').value = (preco||0).toFixed(2);
             document.getElementById('modalEditar').classList.add('active');
         }
 
@@ -905,7 +905,7 @@
                 }
                 
                 const result = await response.json();
-                showAlert(`Preco alterado com sucesso! ${result.alteracao.material}: R$ ${result.alteracao.anterior.toFixed(2)} -> R$ ${result.alteracao.novo.toFixed(2)}`);
+                showAlert(`Preco alterado com sucesso! ${result.alteracao.material}: R$ ${(result.alteracao.anterior||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})} -> R$ ${(result.alteracao.novo||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}`);
                 fecharModalEditar();
                 await carregarDados();
                 

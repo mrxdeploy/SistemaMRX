@@ -601,15 +601,15 @@
                         <div class="precos-grid">
                             <div class="preco-item destaque-1">
                                 <div class="preco-estrelas"><i class="fas fa-star"></i> 1★</div>
-                                <div class="preco-valor">R$ ${parseFloat(precos['preco_1_estrela'] || 0).toFixed(2)}</div>
+                                <div class="preco-valor">R$ ${(parseFloat(precos['preco_1_estrela'] || 0)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
                             </div>
                             <div class="preco-item destaque-2">
                                 <div class="preco-estrelas"><i class="fas fa-star"></i><i class="fas fa-star"></i> 2★</div>
-                                <div class="preco-valor">R$ ${parseFloat(precos['preco_2_estrela'] || 0).toFixed(2)}</div>
+                                <div class="preco-valor">R$ ${(parseFloat(precos['preco_2_estrela'] || 0)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
                             </div>
                             <div class="preco-item destaque-3">
                                 <div class="preco-estrelas"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i> 3★</div>
-                                <div class="preco-valor">R$ ${parseFloat(precos['preco_3_estrela'] || 0).toFixed(2)}</div>
+                                <div class="preco-valor">R$ ${(parseFloat(precos['preco_3_estrela'] || 0)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
                             </div>
                         </div>
                     </div>
