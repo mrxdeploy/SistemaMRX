@@ -438,6 +438,38 @@
         </div>
     </div>
 
+    <!-- Modal Mesclar Material -->
+    <div class="modal" id="modalMesclar" style="display:none;">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2><i class="fas fa-code-merge"></i> Mesclar Material Duplicado</h2>
+                <button class="modal-close" onclick="fecharModalMesclar()">&times;</button>
+            </div>
+            <div style="padding: 1.25rem 0 0;">
+                <div style="background:#fef3c7; border:1px solid #f59e0b; border-radius:8px; padding:0.85rem 1rem; margin-bottom:1.25rem; font-size:0.875rem; color:#92400e;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Todos os vínculos do material duplicado serão movidos para o material original antes de desativá-lo.
+                </div>
+                <div class="form-group">
+                    <label>Material a excluir (duplicado)</label>
+                    <input type="text" id="mesclarOrigemNome" readonly style="background:#f3f4f6; color:#6b7280;">
+                </div>
+                <div class="form-group">
+                    <label>Material original (destino dos vínculos) <span style="color:red">*</span></label>
+                    <select id="mesclarDestinoId" style="width:100%; padding:0.6rem; border:1px solid var(--gray-300); border-radius:6px; font-size:0.95rem;">
+                        <option value="">— selecione o material original —</option>
+                    </select>
+                </div>
+                <div style="display:flex; gap:0.75rem; margin-top:1.5rem;">
+                    <button type="button" class="btn btn-secondary" onclick="fecharModalMesclar()" style="flex:1;">Cancelar</button>
+                    <button type="button" class="btn btn-danger" onclick="confirmarMesclar()" id="btnConfirmarMesclar" style="flex:1;">
+                        <i class="fas fa-code-merge"></i> Mesclar e Excluir
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Bottom Navigation (Mobile) -->
     <nav class="bottom-nav" id="navMenuMobile">
         <!-- Menus serão renderizados dinamicamente pelo RBAC -->
@@ -675,18 +707,52 @@
             document.getElementById('modalEmDesenvolvimento').style.display = 'none';
         }
 
-        async function excluirMaterial(id, nome) {
-            if (!confirm(`Deseja excluir o material "${nome}"?\n\nEsta ação irá desativar o material no sistema.`)) return;
+        let mesclarOrigemId = null;
+
+        function excluirMaterial(id, nome) {
+            mesclarOrigemId = id;
+            document.getElementById('mesclarOrigemNome').value = nome;
+
+            const sel = document.getElementById('mesclarDestinoId');
+            sel.innerHTML = '<option value="">— selecione o material original —</option>';
+            materiais.filter(m => m.id !== id).forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m.id;
+                opt.textContent = `${m.codigo ? m.codigo + ' — ' : ''}${m.nome}`;
+                sel.appendChild(opt);
+            });
+
+            document.getElementById('modalMesclar').style.display = 'flex';
+        }
+
+        function fecharModalMesclar() {
+            document.getElementById('modalMesclar').style.display = 'none';
+            mesclarOrigemId = null;
+        }
+
+        async function confirmarMesclar() {
+            const destinoId = document.getElementById('mesclarDestinoId').value;
+            if (!destinoId) {
+                showNotification('Selecione o material original de destino.', 'error');
+                return;
+            }
+            const btn = document.getElementById('btnConfirmarMesclar');
+            btn.disabled = true;
             try {
-                const resp = await fetchAPI(`/api/materiais-base/${id}`, { method: 'DELETE' });
-                if (!resp.ok) {
-                    const err = await resp.json();
-                    throw new Error(err.erro || 'Erro ao excluir material');
-                }
-                showNotification('Material excluído com sucesso!', 'success');
+                const resp = await fetchAPI(`/api/materiais-base/${mesclarOrigemId}/mesclar`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ destino_id: parseInt(destinoId) })
+                });
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.erro || 'Erro ao mesclar material');
+                showNotification(data.mensagem || 'Material mesclado com sucesso!', 'success');
+                fecharModalMesclar();
                 await carregarMateriais();
             } catch (e) {
-                showNotification(e.message || 'Erro ao excluir material', 'error');
+                showNotification(e.message || 'Erro ao mesclar material', 'error');
+            } finally {
+                btn.disabled = false;
             }
         }
 

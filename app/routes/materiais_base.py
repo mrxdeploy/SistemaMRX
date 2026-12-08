@@ -293,6 +293,84 @@ def deletar_material(id):
         logger.error(f'Erro ao deletar material: {str(e)}')
         return jsonify({'erro': f'Erro ao deletar material: {str(e)}'}), 500
 
+@bp.route('/<int:id>/mesclar', methods=['POST'])
+@admin_required
+def mesclar_material(id):
+    """Mescla o material de origem no destino, migrando todos os vínculos."""
+    try:
+        from sqlalchemy import text
+        data = request.get_json() or {}
+        destino_id = data.get('destino_id')
+
+        if not destino_id:
+            return jsonify({'erro': 'destino_id é obrigatório'}), 400
+        if int(id) == int(destino_id):
+            return jsonify({'erro': 'Material de origem e destino são iguais'}), 400
+
+        origem = MaterialBase.query.get(id)
+        destino = MaterialBase.query.get(destino_id)
+
+        if not origem:
+            return jsonify({'erro': 'Material de origem não encontrado'}), 404
+        if not destino:
+            return jsonify({'erro': 'Material de destino não encontrado'}), 404
+
+        with db.engine.begin() as conn:
+            # Tabelas sem restrição de unicidade — atualização direta
+            for tabela in ('itens_solicitacao', 'solicitacoes_autorizacao_preco'):
+                conn.execute(text(
+                    f"UPDATE {tabela} SET material_id = :dest WHERE material_id = :src"
+                ), {'dest': destino_id, 'src': id})
+
+            # tabela_preco_itens — unique(tabela_preco_id, material_id)
+            conn.execute(text("""
+                DELETE FROM tabela_preco_itens
+                WHERE material_id = :src
+                  AND tabela_preco_id IN (
+                      SELECT tabela_preco_id FROM tabela_preco_itens WHERE material_id = :dest
+                  )
+            """), {'src': id, 'dest': destino_id})
+            conn.execute(text(
+                "UPDATE tabela_preco_itens SET material_id = :dest WHERE material_id = :src"
+            ), {'dest': destino_id, 'src': id})
+
+            # fornecedor_tabela_precos — unique(fornecedor_id, material_id, versao)
+            conn.execute(text("""
+                DELETE FROM fornecedor_tabela_precos
+                WHERE material_id = :src
+                  AND (fornecedor_id, versao) IN (
+                      SELECT fornecedor_id, versao FROM fornecedor_tabela_precos WHERE material_id = :dest
+                  )
+            """), {'src': id, 'dest': destino_id})
+            conn.execute(text(
+                "UPDATE fornecedor_tabela_precos SET material_id = :dest WHERE material_id = :src"
+            ), {'dest': destino_id, 'src': id})
+
+            # modelos_tabela_preco_itens — unique(modelo_id, material_id)
+            conn.execute(text("""
+                DELETE FROM modelos_tabela_preco_itens
+                WHERE material_id = :src
+                  AND modelo_id IN (
+                      SELECT modelo_id FROM modelos_tabela_preco_itens WHERE material_id = :dest
+                  )
+            """), {'src': id, 'dest': destino_id})
+            conn.execute(text(
+                "UPDATE modelos_tabela_preco_itens SET material_id = :dest WHERE material_id = :src"
+            ), {'dest': destino_id, 'src': id})
+
+        origem.ativo = False
+        db.session.commit()
+
+        return jsonify({
+            'mensagem': f'Material "{origem.nome}" mesclado em "{destino.nome}" com sucesso'
+        }), 200
+
+    except Exception as e:
+        db.session.rollback()
+        logger.error(f'Erro ao mesclar material {id}: {str(e)}')
+        return jsonify({'erro': f'Erro ao mesclar material: {str(e)}'}), 500
+
+
 @bp.route('/importar-excel', methods=['POST'])
 @admin_required
 def importar_excel():
