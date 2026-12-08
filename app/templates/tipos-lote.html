@@ -621,6 +621,9 @@
                         <button class="btn btn-sm btn-info" onclick="verHistorico(${material.id})" style="flex: 1;">
                             <i class="fas fa-history"></i> Histórico
                         </button>
+                        <button class="btn btn-sm btn-danger" onclick="excluirMaterial(${material.id}, '${material.nome.replace(/'/g, "\\'")}')" style="flex: 1;">
+                            <i class="fas fa-trash"></i> Excluir
+                        </button>
                     </div>
                 </div>
             `;
@@ -670,6 +673,21 @@
 
         function fecharModalEmDesenvolvimento() {
             document.getElementById('modalEmDesenvolvimento').style.display = 'none';
+        }
+
+        async function excluirMaterial(id, nome) {
+            if (!confirm(`Deseja excluir o material "${nome}"?\n\nEsta ação irá desativar o material no sistema.`)) return;
+            try {
+                const resp = await fetchAPI(`/api/materiais-base/${id}`, { method: 'DELETE' });
+                if (!resp.ok) {
+                    const err = await resp.json();
+                    throw new Error(err.erro || 'Erro ao excluir material');
+                }
+                showNotification('Material excluído com sucesso!', 'success');
+                await carregarMateriais();
+            } catch (e) {
+                showNotification(e.message || 'Erro ao excluir material', 'error');
+            }
         }
 
         document.getElementById('formMaterial').addEventListener('submit', async (e) => {
