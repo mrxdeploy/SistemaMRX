@@ -2404,10 +2404,9 @@
             let totalValorReal = 0;
             let totalPesoReal = 0;
             (bag.materiais || []).forEach(m => {
-                // Calcular valor real do item: usar preço da tabela do fornecedor se disponível
-                const precoEfetivo = m.preco_tabela_fornecedor != null ? m.preco_tabela_fornecedor : m.preco_kg;
-                const valorEfetivo = precoEfetivo * m.peso_kg;
-                
+                // Usar sempre o custo real de compra armazenado no item
+                const valorEfetivo = m.valor_total;
+
                 if (!materiaisAgrupados[m.nome]) {
                     materiaisAgrupados[m.nome] = {
                         nome: m.nome,
@@ -2421,7 +2420,7 @@
                 materiaisAgrupados[m.nome].peso_kg += m.peso_kg;
                 materiaisAgrupados[m.nome].valor_total += valorEfetivo;
                 materiaisAgrupados[m.nome].itens.push(m);
-                
+
                 totalPesoReal += m.peso_kg;
                 totalValorReal += valorEfetivo;
             });
@@ -2463,10 +2462,10 @@
                     const subCatCor = verBagCores[m.categoria] || 'var(--gray-400)';
                     const subCatNome = verBagNomes[m.categoria] || getCategoriaLabel(m.categoria) || m.classificacao || 'N/A';
                     
-                    // Se veio de estoque geral, usar o Preço Médio ponderado real sem sobrescrever
+                    // Usar sempre o custo real de compra armazenado no item
                     const isEg = m.is_estoque_geral || (m.fornecedor && m.fornecedor.includes('Montante'));
-                    const precoExibir = isEg ? m.preco_kg : (m.preco_tabela_fornecedor != null ? m.preco_tabela_fornecedor : m.preco_kg);
-                    const valorTotalExibir = isEg ? m.valor_total : (m.preco_tabela_fornecedor != null ? (m.preco_tabela_fornecedor * m.peso_kg) : m.valor_total);
+                    const precoExibir = m.preco_kg;
+                    const valorTotalExibir = m.valor_total;
 
                     let subFornHtml = '';
                     if (isEg) {
@@ -2485,7 +2484,7 @@
                         </td>
                         <td style="padding:0.5rem 0.75rem;text-align:center;">${subFornHtml}</td>
                         <td style="padding:0.5rem 0.75rem;text-align:right;color:var(--success-color); opacity: 0.9;">${fmtKg(m.peso_kg)} kg</td>
-                        <td style="padding:0.5rem 0.75rem;text-align:right;color:#8b5cf6; opacity: 0.9;" title="${isEg ? 'Preço Médio Ponderado da baixa do Estoque Geral' : (m.preco_tabela_fornecedor != null ? 'Preço da tabela do fornecedor' : 'Custo do lote')}">${fmtRS(precoExibir)}</td>
+                        <td style="padding:0.5rem 0.75rem;text-align:right;color:#8b5cf6; opacity: 0.9;" title="${isEg ? 'Preço Médio Ponderado da baixa do Estoque Geral' : 'Custo real de compra do lote'}">${fmtRS(precoExibir)}</td>
                         <td style="padding:0.5rem 0.75rem;text-align:right;color:#059669; opacity: 0.9;">${fmtRS(valorTotalExibir)}</td>
                     </tr>`;
                 });
@@ -2554,8 +2553,7 @@
         function getGroupedMaterials(bag) {
             const materiaisAgrupados = {};
             (bag.materiais || []).forEach(m => {
-                const precoEfetivo = m.preco_tabela_fornecedor != null ? m.preco_tabela_fornecedor : m.preco_kg;
-                const valorEfetivo = precoEfetivo * m.peso_kg;
+                const valorEfetivo = m.valor_total;
                 if (!materiaisAgrupados[m.nome]) {
                     materiaisAgrupados[m.nome] = {
                         nome: m.nome,
@@ -2591,14 +2589,12 @@
             const dataStr = new Date().toLocaleDateString('pt-BR') + ' ' + new Date().toLocaleTimeString('pt-BR');
             doc.text(`Gerado em: ${dataStr}`, 195, 13, { align: 'right' });
 
-            // Recalcular valores reais
+            // Somar custo real de compra de cada item
             let totalValorReal = 0;
             let totalPesoReal = 0;
             (bag.materiais || []).forEach(m => {
-                const precoEfetivo = m.preco_tabela_fornecedor != null ? m.preco_tabela_fornecedor : m.preco_kg;
-                const valorEfetivo = precoEfetivo * m.peso_kg;
                 totalPesoReal += m.peso_kg;
-                totalValorReal += valorEfetivo;
+                totalValorReal += m.valor_total;
             });
             const mediaReal = totalPesoReal > 0 ? (totalValorReal / totalPesoReal) : 0;
 
@@ -2644,17 +2640,15 @@
 
             const grouped = getGroupedMaterials(bag);
             
-            // Recalcular valores reais
+            // Somar custo real de compra de cada item
             let totalValorReal = 0;
             let totalPesoReal = 0;
             (bag.materiais || []).forEach(m => {
-                const precoEfetivo = m.preco_tabela_fornecedor != null ? m.preco_tabela_fornecedor : m.preco_kg;
-                const valorEfetivo = precoEfetivo * m.peso_kg;
                 totalPesoReal += m.peso_kg;
-                totalValorReal += valorEfetivo;
+                totalValorReal += m.valor_total;
             });
             const mediaReal = totalPesoReal > 0 ? (totalValorReal / totalPesoReal) : 0;
-            
+
             const data = [
                 ["RELATÓRIO DE BAG", bag.codigo],
                 ["Data de Exportação", new Date().toLocaleString('pt-BR')],

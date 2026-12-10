@@ -2257,7 +2257,7 @@ def detalhes_bag(bag_id):
                             item.custo_proporcional = valor
                 
                 preco_kg = round(valor / peso, 2) if peso > 0 else 0
-                
+
                 # Buscar fornecedor do lote de origem
                 if item.entrada_estoque_id:
                     sublote_origem = Lote.query.options(
@@ -2271,12 +2271,12 @@ def detalhes_bag(bag_id):
                         elif sublote_origem.lote_pai and sublote_origem.lote_pai.fornecedor:
                             fornecedor_nome = sublote_origem.lote_pai.fornecedor.nome
                             fornecedor_id_origem = sublote_origem.lote_pai.fornecedor_id
-                
+
                 # Fallback: observações do item
                 if fornecedor_nome == 'N/A' and item.observacoes and item.observacoes.startswith('Fornecedor:'):
                     fornecedor_nome = item.observacoes.replace('Fornecedor: ', '')
-                
-                # Buscar preço real da tabela do fornecedor para este material específico
+
+                # Buscar preço da tabela atual do fornecedor (apenas informativo, não substitui custo real)
                 if fornecedor_id_origem and item.nome_item:
                     material_base = MaterialBase.query.filter(
                         func.lower(MaterialBase.nome) == func.lower(item.nome_item)
@@ -2289,11 +2289,10 @@ def detalhes_bag(bag_id):
                         ).order_by(FornecedorTabelaPrecos.versao.desc()).first()
                         if preco_tabela and preco_tabela.preco_fornecedor:
                             preco_tabela_fornecedor = float(preco_tabela.preco_fornecedor)
-                
-                # Calcular o valor real do item com base na tabela do fornecedor, se houver
-                valor_efetivo = round(preco_tabela_fornecedor * peso, 2) if preco_tabela_fornecedor is not None else valor
-                # Ajustar o preco_kg de acordo com o valor efetivo
-                preco_kg_efetivo = round(valor_efetivo / peso, 2) if peso > 0 else 0
+
+                # Usar sempre o custo real de compra (valor_estimado armazenado no momento da compra)
+                valor_efetivo = valor
+                preco_kg_efetivo = preco_kg
 
             materiais.append({
                 'id': item.id,
