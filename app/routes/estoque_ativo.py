@@ -68,19 +68,18 @@ def _get_preco_medio_oc(material_nome: str) -> float:
 
 def _calcular_preco_kg_sublote(sublote):
     """Calcula o preço por kg de um sublote seguindo a cadeia de prioridades:
-    1. Observações do sublote (PRECO_KG:)
-    2. valor_total / peso do sublote
-    3. valor_total / peso do lote pai
-    4. Pedido de Compra aprovado (OrdemCompra) → ItemSolicitacao.preco_por_kg_snapshot
-       por tipo_lote_id específico do material
-    5. Fallback: todos os itens da OC (média geral)
+    1. PRECO_KG explícito nas observações
+    2. Snapshot das OCs aprovadas (imutável — mesma fonte do Estoque Geral)
+    3. valor_total / peso_atual do sublote (valor_total é mantido proporcional a peso_liquido)
+    4. valor_total / peso_atual do lote pai
+    5-7. OC lookup via solicitacao_id (tipo_lote, material_id, observações, fallback geral)
     """
     if not sublote:
         return 0
-    
+
     peso_atual = float(sublote.peso_liquido or sublote.peso_total_kg or 0)
-    
-    # Prioridade 1: PRECO_KG nas observações
+
+    # Prioridade 1: PRECO_KG explícito nas observações
     if sublote.observacoes:
         for parte in sublote.observacoes.split('|'):
             if parte.strip().startswith('PRECO_KG:'):
@@ -90,23 +89,37 @@ def _calcular_preco_kg_sublote(sublote):
                         return preco
                 except (ValueError, TypeError):
                     pass
-    
-    # Prioridade 2: valor_total do sublote / peso ORIGINAL de entrada
-    # Usar peso_bruto_recebido (imutável) em vez de peso_liquido (decresce com consumo),
-    # evitando inflação artificial do preço à medida que material é retirado para bags.
+
+    # Extrair nome do material (usado nas Prioridades 2 e 5+)
+    nome_material = None
+    if sublote.observacoes:
+        for parte in sublote.observacoes.split('|'):
+            p = parte.strip()
+            if p.startswith('MATERIAL:') or p.startswith('MATERIAL_MANUAL:'):
+                nome_material = p.replace('MATERIAL_MANUAL:', '').replace('MATERIAL:', '').strip()
+                break
+    if not nome_material and sublote.tipo_lote:
+        nome_material = sublote.tipo_lote.nome
+
+    # Prioridade 2: Snapshot das OCs aprovadas — fonte imutável, não é afetada por
+    # consumos parciais do sublote. Mesma fonte usada pelo Estoque Geral na tela.
+    if nome_material:
+        pm_oc = _get_preco_medio_oc(nome_material)
+        if pm_oc > 0:
+            return pm_oc
+
+    # Prioridade 3: valor_total / peso_atual do sublote.
+    # valor_total é mantido proporcional a peso_liquido pela lógica de consumo FIFO,
+    # portanto val/peso_atual é sempre o preço correto independente do consumo parcial.
     val_sublote = float(sublote.valor_total or 0)
-    if val_sublote > 0:
-        peso_ref = float(sublote.peso_bruto_recebido or 0)
-        if peso_ref <= 0:
-            peso_ref = peso_atual  # fallback: sublotes sem peso_bruto_recebido
-        if peso_ref > 0:
-            return val_sublote / peso_ref
-    
-    # Prioridade 3: valor_total do lote pai / peso ORIGINAL do pai
+    if val_sublote > 0 and peso_atual > 0:
+        return val_sublote / peso_atual
+
+    # Prioridade 4: valor_total / peso_atual do lote pai
     lote_pai = sublote.lote_pai if sublote.lote_pai_id else None
     if lote_pai:
         pai_val = float(lote_pai.valor_total or 0)
-        pai_peso = float(lote_pai.peso_bruto_recebido or lote_pai.peso_total_kg or lote_pai.peso_liquido or 0)
+        pai_peso = float(lote_pai.peso_liquido or lote_pai.peso_total_kg or 0)
         if pai_val > 0 and pai_peso > 0:
             return pai_val / pai_peso
     
