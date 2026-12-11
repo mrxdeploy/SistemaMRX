@@ -34,6 +34,38 @@ bp = Blueprint('estoque_ativo', __name__, url_prefix='/api/estoque-ativo')
 LOTES_ATIVOS_STATUS = ['em_estoque', 'disponivel', 'aprovado', 'em_producao', 'CRIADO_SEPARACAO', 'PROCESSADO', 'criado_separacao', 'processado', 'AGUARDANDO_SEPARACAO', 'EM_SEPARACAO']
 
 
+_OC_STATUS_OK = [
+    'aprovada', 'aprovada_adm', 'em_transporte', 'recebida',
+    'conferida', 'conferido', 'em_conferencia', 'finalizada',
+    'concluido', 'concluida'
+]
+
+def _get_preco_medio_oc(material_nome: str) -> float:
+    """Preço médio ponderado do material a partir dos snapshots das OCs aprovadas.
+    Mesmo critério usado na visão do Estoque Geral, garantindo consistência."""
+    try:
+        row = db.session.query(
+            func.sum(ItemSolicitacao.preco_por_kg_snapshot * ItemSolicitacao.peso_kg).label('vpeso'),
+            func.sum(ItemSolicitacao.peso_kg).label('peso')
+        ).join(
+            ItemSolicitacao.material
+        ).join(
+            ItemSolicitacao.solicitacao
+        ).join(
+            Solicitacao.ordem_compra
+        ).filter(
+            OrdemCompra.status.in_(_OC_STATUS_OK),
+            ItemSolicitacao.preco_por_kg_snapshot > 0,
+            ItemSolicitacao.peso_kg > 0,
+            func.lower(MaterialBase.nome) == func.lower(material_nome)
+        ).first()
+        if row and row.peso and float(row.peso) > 0:
+            return float(row.vpeso) / float(row.peso)
+    except Exception:
+        pass
+    return 0.0
+
+
 def _calcular_preco_kg_sublote(sublote):
     """Calcula o preço por kg de um sublote seguindo a cadeia de prioridades:
     1. Observações do sublote (PRECO_KG:)
@@ -2916,7 +2948,11 @@ def adicionar_materiais_bag_estoque_geral():
                 )
                 continue
 
-            preco_medio = valor_total_estoque / peso_total_estoque
+            # Usar PM das OCs aprovadas (mesmo critério do Estoque Geral) para garantir
+            # que o valor gravado no bag bata com o exibido na tela.
+            # Fallback para cálculo por sublote apenas se não houver snapshot de OC.
+            pm_oc = _get_preco_medio_oc(material_nome)
+            preco_medio = pm_oc if pm_oc > 0 else (valor_total_estoque / peso_total_estoque)
 
             contextos_validados.append({
                 'material_nome': material_nome,
